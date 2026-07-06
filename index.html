@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>定石ノート</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  body { font-family: 'Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif; }
+  .mincho { font-family: 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif; }
+
+  /* ---- 解説プリント ---- */
+  .doc { color: #1a1a1a; font-size: 14px; line-height: 1.9; }
+  .doc-header { font-size: 12px; font-weight: bold; border-bottom: 1.5px solid #1a1a1a;
+    padding-bottom: 4px; margin-bottom: 14px; letter-spacing: 0.05em; }
+  .prob-box { border: 1.5px dotted #444; border-radius: 6px; padding: 12px 16px;
+    margin-bottom: 16px; position: relative; }
+  .prob-label { position: absolute; top: -0.9em; left: 12px; background: #fff;
+    padding: 0 6px; font-weight: bold; font-size: 12px; }
+  .doc-h { font-weight: bold; font-size: 14.5px; margin: 14px 0 6px;
+    border-bottom: 1px solid #1a1a1a; display: inline-block; padding-bottom: 1px; }
+  .doc-h::before { content: "➤ "; }
+  .doc-sec { white-space: pre-wrap; }
+  .katex { font-size: 1.02em; }
+  .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  /* 段組内で数式が隣の列へ侵入・見切れするのを防ぐ */
+  .doc-body .katex-display { break-inside: avoid; page-break-inside: avoid; }
+  .doc-body .katex-display > .katex { white-space: normal; }
+  /* インライン数式が長い場合も列幅で折り返せるように */
+  .doc-sec { overflow-wrap: break-word; word-break: normal; }
+  .doc-sec .katex { white-space: normal; }
+
+  /* 図面（SVG）の表示スタイル設定 */
+  .doc-svg-container { margin: 12px 0; display: flex; justify-content: center; background: #fff; padding: 8px; border-radius: 4px; }
+  .doc-svg-container svg { max-width: 100%; height: auto; font-family: 'Hiragino Kaku Gothic ProN', sans-serif; }
+  /* 図面ブロックは2段組でも全幅に逃がす（修正6） */
+  .fig-block { column-span: all; -webkit-column-span: all; break-inside: avoid; page-break-inside: avoid; }
+
+  /* ---- KEY（定石）カード ---- */
+  .key-card { border: 1.5px solid #333; border-radius: 4px; margin: 10px 0;
+    break-inside: avoid; page-break-inside: avoid; background: #fff; overflow: hidden; }
+  .key-head { display: flex; align-items: stretch; font-size: 13px; }
+  .key-tag { background: #1a1a1a; color: #fff; font-weight: bold; padding: 4px 10px;
+    letter-spacing: 0.08em; display: flex; align-items: center; white-space: nowrap; }
+  .key-title { background: #d9d9d9; color: #1a1a1a; font-weight: bold; padding: 4px 12px;
+    flex: 1; display: flex; align-items: center; }
+  .key-body { padding: 10px 14px; font-size: 13.5px; line-height: 1.85; }
+  .key-src { text-align: right; margin-top: 6px; font-size: 12px; color: #555; }
+
+  /* ---- 思考フローチャート ---- */
+  .flow-wrap { margin: 10px 0; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; }
+  .flow-q { font-weight: bold; font-size: 12.5px; background: #1a1a1a; color: #fff;
+    padding: 4px 14px; border-radius: 14px; margin-bottom: 6px; text-align: center; }
+  .flow-opts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; }
+  .flow-opt { border-radius: 6px; padding: 6px 10px; font-size: 12.5px; max-width: 100%;
+    border: 1.5px solid; }
+  .flow-chosen { background: #eef2ff; border-color: #4f46e5; color: #1a1a1a; }
+  .flow-skip { background: #f5f5f4; border-color: #d6d3d1; color: #a8a29e;
+    border-style: dashed; }
+  .flow-opt-label { display: flex; align-items: center; gap: 5px; font-weight: bold; }
+  .flow-chosen .flow-mark { color: #4f46e5; }
+  .flow-skip .flow-mark { color: #d6d3d1; }
+  .flow-reason { font-size: 11px; margin-top: 2px; opacity: 0.85; font-weight: normal; }
+  .flow-arrow { color: #4f46e5; font-size: 16px; line-height: 1; margin: 3px 0 7px; }
+  .flow-skip .katex { color: #a8a29e; }
+  .flow-step { break-inside: avoid; page-break-inside: avoid; }
+  .flow-opt { break-inside: avoid; page-break-inside: avoid; }
+
+  @media (min-width: 700px) {
+    .doc-body { column-count: 2; column-gap: 26px; column-rule: 1px dotted #999; }
+    .doc-body > div { break-inside: avoid; page-break-inside: avoid; margin-bottom: 16px; }
+  }
+  @media print {
+    /* 修正1: 入力UIだけを no-print で隠し、印刷対象の親は消さない */
+    .no-print { display: none !important; }
+    body { background: #fff; color: #000; margin: 0; padding: 0; }
+    #root { display: block; }
+    #print-area { display: block; width: 100%; position: static; padding: 0; margin: 0; }
+    .doc { font-size: 10.5pt; line-height: 1.7; color: #000; }
+    .doc-header { border-bottom: 2px solid #000; padding-bottom: 2px; margin-bottom: 12px; }
+    .prob-box { border: 1px dashed #000; background: #fff; border-radius: 4px; padding: 10px 14px; page-break-inside: avoid; break-inside: avoid; }
+    .doc-body { column-count: 2; column-gap: 24pt; column-rule: 1px dotted #666; display: block !important; }
+    .doc-body > div { page-break-inside: avoid; break-inside: avoid; margin-bottom: 14px; display: block; }
+    .fig-block { column-span: all; -webkit-column-span: all; }
+    .katex-display { page-break-inside: avoid; break-inside: avoid; margin: 0.4em 0; overflow-x: auto; max-width: 100%; }
+    .doc-body .katex-display > .katex { white-space: normal; }
+    .doc-svg-container { background: #fff; border: none; padding: 0; page-break-inside: avoid; break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="bg-stone-100">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ---------- 保存キー ----------
+const KEY_API = "teiseki_apikey";
+const KEY_FIELD = "teiseki_field";
+const KEY_META = "teiseki_meta";
+const KEY_PROB = "teiseki_problems";
+
+const loadLS = (k, fb) => {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+  catch { return fb; }
+};
+const saveLS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// ---------- API ----------
+async function callClaude(content, maxTokens = 4000) {
+  const apiKey = localStorage.getItem(KEY_API) || "";
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: maxTokens,
+      messages: [{ role: "user", content }],
+    }),
+  });
+  const raw = await res.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { throw new Error("APIから不正な応答: " + raw.slice(0, 150)); }
+  if (data.error) {
+    const msg = data.error.message || "";
+    if (msg.includes("api-key") || msg.includes("authentication") || res.status === 401)
+      throw new Error("APIキーが無効。設定（⚙）から入力し直して");
+    if (res.status === 429) throw new Error("リクエスト過多。少し待ってから再実行");
+    if (msg.includes("credit") || msg.includes("billing"))
+      throw new Error("APIクレジット不足。console.anthropic.comで残高を確認");
+    throw new Error(msg.slice(0, 200));
+  }
+  if (!Array.isArray(data.content)) throw new Error("応答形式が想定外");
+  // 修正2補助: 応答がmax_tokensで打ち切られたかを呼び出し側へ伝える
+  const text = data.content.map((i) => (i.type === "text" ? i.text : "")).join("\n");
+  return { text, stop: data.stop_reason };
+}
+
+function parseJSON(text) {
+  const clean = text.replace(/```json|```/g, "").trim();
+  const start = Math.min(
+    ...["[", "{"].map((c) => { const i = clean.indexOf(c); return i === -1 ? Infinity : i; })
+  );
+  return JSON.parse(clean.slice(start));
+}
+
+// 【問題】【着眼点】【図面】【解答】【補足】でセクション分割
+function parseSections(text) {
+  const names = ["問題", "着眼点", "フロー", "KEY解説", "図面", "解答", "補足"];
+  const found = [];
+  names.forEach((n) => {
+    const i = text.indexOf("【" + n + "】");
+    if (i !== -1) found.push({ n, i });
+  });
+  if (!found.length) return { 解答: text.trim() };
+  found.sort((a, b) => a.i - b.i);
+  const out = {};
+  found.forEach((f, k) => {
+    const start = f.i + f.n.length + 2;
+    const end = k + 1 < found.length ? found[k + 1].i : text.length;
+    out[f.n] = text.slice(start, end).trim();
+  });
+  return out;
+}
+
+// 【KEY解説】の "KEY:id|解説文" 行を {id: 解説文} に変換
+function parseKeyNotes(text) {
+  const out = {};
+  if (!text) return out;
+  text.split("\n").forEach((line) => {
+    const m = line.match(/^\s*KEY:\s*([^|]+)\|(.+)$/);
+    if (m) out[m[1].trim()] = m[2].trim();
+  });
+  return out;
+}
+
+// クリーンなインラインSVGコードのみを抽出する補助関数
+function cleanSvgContent(rawSvg) {
+  if (!rawSvg) return "";
+  let clean = rawSvg.replace(/```xml|```html|```svg|```/g, "").trim();
+  const start = clean.indexOf("<svg");
+  const end = clean.lastIndexOf("</svg>");
+  if (start === -1 || end === -1 || end < start) {
+    // <svg>...</svg> が完結していない（切れた等）場合は描画しない
+    return "";
+  }
+  clean = clean.slice(start, end + 6);
+  // 修正5: 危険要素・イベントハンドラを除去する軽量サニタイズ
+  clean = clean
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")
+    .replace(/\son\w+\s*=\s*"[^"]*"/gi, "")
+    .replace(/\son\w+\s*=\s*'[^']*'/gi, "")
+    .replace(/(href|xlink:href)\s*=\s*"javascript:[^"]*"/gi, "");
+  return clean;
+}
+
+// ---------- 画像→JPEG base64 ----------
+function fileToJpegBase64(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX = 1568;
+        let w = img.width, h = img.height;
+        const s = Math.min(1, MAX / Math.max(w, h));
+        w = Math.round(w * s); h = Math.round(h * s);
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const d = c.toDataURL("image/jpeg", 0.85);
+        URL.revokeObjectURL(url);
+        res(d.split(",")[1]);
+      } catch { URL.revokeObjectURL(url); rej(new Error("画像の変換に失敗")); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("画像を読み込めない（スクショかJPEGで試して）")); };
+    img.src = url;
+  });
+}
+
+async function filesToImageBlocks(files) {
+  const out = [];
+  for (const f of files) {
+    const b64 = await fileToJpegBase64(f);
+    out.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } });
+  }
+  return out;
+}
+
+// 修正3&4: KaTeXを安全に描画する専用コンポーネント。
+// dangerouslySetInnerHTMLでReact管理外のspanに描画し、React本体のDOMと衝突させない。
+function MathText({ text, className }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.textContent = text || "";
+    if (window.renderMathInElement) {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+        ],
+        // 修正3: SVGなどはKaTeX走査対象から除外し、図中ラベルの破壊を防ぐ
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "svg"],
+        throwOnError: false,
+      });
+      // 保険: aligned化されず列幅を超えたディスプレイ数式を、はみ出さない範囲で自動縮小
+      requestAnimationFrame(() => {
+        el.querySelectorAll(".katex-display").forEach((d) => {
+          d.style.transformOrigin = "left center";
+          d.style.transform = "";
+          d.style.width = "";
+          const avail = d.clientWidth;
+          const inner = d.querySelector(".katex");
+          if (!inner || !avail) return;
+          const need = inner.scrollWidth;
+          if (need > avail + 1) {
+            const scale = Math.max(0.6, avail / need); // 0.6倍までは縮小して収める
+            d.style.transform = `scale(${scale})`;
+            d.style.width = `${100 / scale}%`;
+          }
+        });
+      });
+    }
+  }, [text]);
+  return <div ref={ref} className={className} />;
+}
+
+// 思考フローチャート。各段階の選択肢を並べ、通った道を濃色・実線で示す。
+function FlowChart({ data }) {
+  let steps = [];
+  try {
+    const parsed = typeof data === "string" ? parseJSON(data) : data;
+    steps = (parsed && parsed.steps) || [];
+  } catch { return null; }
+  if (!steps.length) return null;
+  return (
+    <div className="flow-wrap">
+      {steps.map((st, si) => (
+        <div key={si} className="flow-step">
+          <div className="flow-q"><MathText text={st.q || ""} /></div>
+          <div className="flow-opts">
+            {(st.options || []).map((op, oi) => (
+              <div key={oi} className={"flow-opt " + (op.chosen ? "flow-chosen" : "flow-skip")}>
+                <div className="flow-opt-label">
+                  <span className="flow-mark">{op.chosen ? "▶" : "×"}</span>
+                  <MathText text={op.label || ""} />
+                </div>
+                {op.reason && <div className="flow-reason"><MathText text={op.reason} /></div>}
+              </div>
+            ))}
+          </div>
+          {si < steps.length - 1 && <div className="flow-arrow">↓</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// KEYカード（使う定石の紹介）。名前・出典は登録データ、本文はAIの本問解説。
+function KeyCard({ tactic, note }) {
+  return (
+    <div className="key-card">
+      <div className="key-head">
+        <div className="key-tag">KEY</div>
+        <div className="key-title">{tactic.定石名}</div>
+      </div>
+      <div className="key-body">
+        <MathText text={note || tactic.適用条件 || ""} />
+        {tactic.出典 && <div className="key-src">（{tactic.出典}）</div>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- UI部品 ----------
+function LayerBadge({ layer }) {
+  const m = layer === "横断";
+  return (
+    <span className={"inline-block px-2 py-0.5 text-xs font-bold rounded " +
+      (m ? "bg-orange-100 text-orange-800 border border-orange-300"
+         : "bg-indigo-100 text-indigo-800 border border-indigo-300")}>
+      {m ? "横断" : "分野"}
+    </span>
+  );
+}
+
+function TacticCard({ t, onDelete, onToggleLayer, problems, onDeleteProblem }) {
+  const [open, setOpen] = useState(false);
+  const related = problems ? problems.filter((p) => (p.定石ids || []).includes(t.id)) : [];
+  return (
+    <div className="border border-stone-300 rounded-lg bg-white overflow-hidden">
+      <button onClick={() => setOpen(!open)} className="w-full text-left px-3 py-2 flex flex-col gap-1">
+        <div className="flex items-center gap-2 w-full">
+          <LayerBadge layer={t.層} />
+          {t.層 === "分野" && t.分野 && <span className="text-xs text-stone-500 shrink-0">{t.分野}</span>}
+          <span className="text-sm font-bold text-stone-800 flex-1">{t.定石名}</span>
+          {related.length > 0 && (
+            <span className="text-xs bg-stone-200 text-stone-600 rounded-full px-2 py-0.5 shrink-0">
+              {related.length}問
+            </span>
+          )}
+          <span className="text-stone-400 text-xs">{open ? "▲" : "▼"}</span>
+        </div>
+        {t.上位フロー && (
+          <div className="text-[11px] text-indigo-600 bg-indigo-50/70 px-1.5 py-0.5 rounded border border-indigo-100/50 self-start tracking-wide">
+            階層: {t.上位フロー}
+          </div>
+        )}
+      </button>
+      {open && (
+        <div className="px-3 pb-3 text-sm text-stone-700 space-y-2 border-t border-stone-100 pt-2">
+          <p><span className="font-bold text-stone-500 text-xs">{t.層 === "横断" ? "発動条件：" : "適用条件："}</span>{t.適用条件}</p>
+          <p className="whitespace-pre-wrap"><span className="font-bold text-stone-500 text-xs">手順：</span>{t.手順}</p>
+          {t.注意点 && <p><span className="font-bold text-red-600 text-xs">注意：</span>{t.注意点}</p>}
+          {t.出典 && <p className="text-xs text-stone-400">出典: {t.出典}</p>}
+          {related.length > 0 && (
+            <div className="border-t border-stone-100 pt-2">
+              <p className="font-bold text-stone-500 text-xs mb-1">この定石を使う問題（{related.length}件）</p>
+              <div className="space-y-1">
+                {related.map((p) => (
+                  <div key={p.id} className="bg-stone-50 rounded p-2 flex gap-2 items-start">
+                    <div className="flex-1">
+                      <p className="text-xs text-stone-400">
+                        {p.date}
+                        {p.出典 ? "・" + p.出典 : ""}
+                        {p.分野 && p.分野.length ? "・" + p.分野.join("、") : ""}
+                      </p>
+                      <p className="text-xs text-stone-700 whitespace-pre-wrap">{p.問題}</p>
+                    </div>
+                    {onDeleteProblem && (
+                      <button onClick={() => onDeleteProblem(p.id)}
+                        className="text-xs text-red-500 shrink-0">削除</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="flex gap-2 pt-1">
+            {onToggleLayer && (
+              <button onClick={() => onToggleLayer(t.id)} className="text-xs px-2 py-1 rounded border border-stone-300 text-stone-600">
+                層を{t.層 === "横断" ? "分野" : "横断"}に変更
+              </button>
+            )}
+            {onDelete && (
+              <button onClick={() => onDelete(t.id)} className="text-xs px-2 py-1 rounded border border-red-300 text-red-600">削除</button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- メイン ----------
+function App() {
+  const [apiKey, setApiKey] = useState(localStorage.getItem(KEY_API) || "");
+  const [showSettings, setShowSettings] = useState(!localStorage.getItem(KEY_API));
+  const [keyInput, setKeyInput] = useState("");
+
+  const [tab, setTab] = useState("solve");
+  const [fieldTactics, setFieldTactics] = useState(() => loadLS(KEY_FIELD, []));
+  const [metaTactics, setMetaTactics] = useState(() => loadLS(KEY_META, []));
+  const [problems, setProblems] = useState(() => loadLS(KEY_PROB, []));
+
+  const persistProblems = (np) => { saveLS(KEY_PROB, np); setProblems(np); };
+  const deleteProblem = (id) => persistProblems(problems.filter((p) => p.id !== id));
+
+  const persist = (nf, nm) => {
+    saveLS(KEY_FIELD, nf); saveLS(KEY_META, nm);
+    setFieldTactics(nf); setMetaTactics(nm);
+  };
+
+  // ===== 登録 =====
+  const [regFiles, setRegFiles] = useState([]);
+  const [regText, setRegText] = useState("");
+  const [regSource, setRegSource] = useState("");
+  const [extracting, setExtracting] = useState(false);
+  const [pending, setPending] = useState([]);
+  const [regError, setRegError] = useState("");
+
+  const extract = async () => {
+    setRegError(""); setExtracting(true); setPending([]);
+    try {
+      const content = [];
+      if (regFiles.length) content.push(...(await filesToImageBlocks(regFiles)));
+      content.push({ type: "text", text:
+`あなたは高校数学の定石を整理するアシスタント。日本の高校数学（文部科学省の学習指導要領）に基づいた表現を徹底せよ。${regFiles.length ? "画像（ノートや参考書）" : ""}${regFiles.length && regText ? "と" : ""}${regText ? "テキスト" : ""}から数学の定石を抽出し、JSON配列のみを出力せよ。前置き・コードブロック記号は一切不要。
+
+各要素の形式:
+{"層":"分野" または "横断","分野":"数学の分野名（横断の場合は空文字）","定石名":"短い名前","上位フロー":"思考の分岐・ロードマップ階層（例：確率の扱い ＞ 漸化式 ＞ 最初の一手で場合分け、あるいは 二変数関数 ＞ 予選決勝法 など、大方針からその定石に至るまでの診断・意思決定ツリーのパンくずリストを日本語で記述）","適用条件":"いつ使うか（横断なら発動条件となる問題文の特徴）","手順":"具体的な手順","注意点":"ミスしやすい点（なければ空文字）"}
+
+層の判定基準: 特定の単元に固有なら「分野」、全称命題の処理・逆像法・必要条件で絞る等、単元をまたぐ思考法なら「横断」。
+分野名は「数と式」「二次関数」「図形と方程式」「三角関数」「指数対数」「微分」「積分」「数列」「ベクトル」「確率」「整数」「複素数平面」「極限」のような日本の標準的な単元名を使え。
+
+※記述にあたっては以下のルールを徹底すること：
+- 組み合わせの記法は欧米の \\binom{n}{k} ではなく、必ず日本の高校教科書通りの {}_{n}\\mathrm{C}_{k} の形式で表現すること。
+- 大学以上の専門数学記号（\\forall, \\exists, \\arctan など）は厳禁とし、すべて分かりやすい日本語で表現すること。
+- 英文字の変数は単一文字であっても必ず $x$ のように数式デリミタで囲むこと。${regText ? "\n\nテキスト:\n" + regText : ""}` });
+      const { text: raw } = await callClaude(content, 4000);
+      const arr = parseJSON(raw);
+      setPending(arr.map((t, i) => ({ ...t, id: `t_${Date.now()}_${i}` })));
+    } catch (e) { setRegError("抽出に失敗: " + e.message); }
+    setExtracting(false);
+  };
+
+  const savePending = () => {
+    const src = regSource.trim();
+    const stamped = pending.map((t) => ({ ...t, 出典: src }));
+    persist(
+      [...fieldTactics, ...stamped.filter((t) => t.層 === "分野")],
+      [...metaTactics, ...stamped.filter((t) => t.層 === "横断")]
+    );
+    setPending([]); setRegFiles([]); setRegText(""); setRegSource("");
+    document.querySelectorAll('input[type="file"]').forEach((el) => (el.value = ""));
+  };
+
+  // ===== 一覧 =====
+  const [filterField, setFilterField] = useState("all");
+  const allFields = [...new Set(fieldTactics.map((t) => t.分野).filter(Boolean))];
+  const deleteSaved = (id) =>
+    persist(fieldTactics.filter((t) => t.id !== id), metaTactics.filter((t) => t.id !== id));
+
+  // ===== バックアップ =====
+  const exportJSON = () => {
+    const blob = new Blob(
+      [JSON.stringify({ field: fieldTactics, meta: metaTactics, problems }, null, 2)],
+      { type: "application/json" }
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `teiseki_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const importJSON = (file) => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        const ids = new Set([...fieldTactics, ...metaTactics].map((t) => t.id));
+        const pids = new Set(problems.map((p) => p.id));
+        persist(
+          [...fieldTactics, ...(d.field || []).filter((t) => !ids.has(t.id))],
+          [...metaTactics, ...(d.meta || []).filter((t) => !ids.has(t.id))]
+        );
+        persistProblems([...problems, ...(d.problems || []).filter((p) => !pids.has(p.id))]);
+        alert("読み込み完了");
+      } catch { alert("読み込み失敗：ファイル形式を確認して"); }
+    };
+    r.readAsText(file);
+  };
+
+  // ===== 解答 =====
+  const [probFile, setProbFile] = useState(null);
+  const [probText, setProbText] = useState("");
+  const [probSource, setProbSource] = useState("");
+  const [solving, setSolving] = useState(false);
+  const [solveStep, setSolveStep] = useState("");
+  const [analysis, setAnalysis] = useState(null);
+  const [solution, setSolution] = useState(null);
+  const [solveError, setSolveError] = useState("");
+  const [truncated, setTruncated] = useState(false);
+  const [lastSolve, setLastSolve] = useState(null);
+  const [probSaved, setProbSaved] = useState(false);
+  // 修正4: 解答ごとに一意keyを振り、KaTeX描画済みDOMを毎回作り直してReactとの衝突を防ぐ
+  const [solveKey, setSolveKey] = useState(0);
+
+  const saveProblem = () => {
+    if (!lastSolve) return;
+    persistProblems([
+      ...problems,
+      { id: `p_${Date.now()}`, date: new Date().toISOString().slice(0, 10), ...lastSolve },
+    ]);
+    setProbSaved(true);
+  };
+
+  const solve = async () => {
+    setSolveError(""); setSolution(null); setAnalysis(null); setTruncated(false); setSolving(true);
+    try {
+      const imgBlocks = probFile ? await filesToImageBlocks([probFile]) : [];
+
+      setSolveStep("問題を分析中…");
+      const catalog = [...metaTactics, ...fieldTactics];
+      let cls = { 分野: [], 構造: [] };
+      let selected = null;
+      try {
+        const catList = catalog
+          .map((t) => `${t.id}|${t.層}|${t.分野 || "-"}|${t.定石名}|階層:${t.上位フロー || "-"}|条件:${t.適用条件}`)
+          .join("\n");
+        const { text: clsRaw } = await callClaude([
+          ...imgBlocks,
+          { type: "text", text:
+`この日本の高校数学の問題を分析し、JSONのみ出力せよ。
+形式: {"分野":["単元名"],"構造":["問題の構造的特徴を短く"],"定石ID":["使うべき定石のid（重要な順）"]}
+
+定石IDの選び方（カタログは下記、id|層|分野|定石名|階層|適用条件 の形式）:
+- この問題に本当に効く定石だけを重要な順に選ぶ
+- 横断定石を優先して最大2つまで、分野定石と合わせて合計最大4つまで
+- 該当なしなら空配列
+
+カタログ:
+${catList || "（登録なし）"}
+${probText ? "\n問題:\n" + probText : ""}` },
+        ], 500);
+        cls = parseJSON(clsRaw);
+        setAnalysis(cls);
+        if (Array.isArray(cls.定石ID)) {
+          const picked = cls.定石ID
+            .map((id) => catalog.find((t) => t.id === id))
+            .filter(Boolean);
+          const m = picked.filter((t) => t.層 === "横断").slice(0, 2);
+          const f = picked.filter((t) => t.層 !== "横断").slice(0, 4 - m.length);
+          selected = [...m, ...f].sort(
+            (a, b) => cls.定石ID.indexOf(a.id) - cls.定石ID.indexOf(b.id)
+          );
+        }
+      } catch { /* 判定失敗 */ }
+
+      if (!selected) {
+        const matched = fieldTactics.filter((t) =>
+          (cls.分野 || []).some((f) => t.分野 && (t.分野.includes(f) || f.includes(t.分野))));
+        const m = metaTactics.slice(0, 2);
+        selected = [...m, ...matched.slice(0, 4 - m.length)];
+      }
+
+      setSolveStep("定石を照合して解説・グラフを描写中…");
+      const fmt = (t, i) =>
+        `${i + 1}. id=${t.id}【${t.定石名}】（層: ${t.層} / 階層ツリー: ${t.上位フロー || "未設定"}）適用条件: ${t.適用条件} / 手順: ${t.手順}`;
+      const tacticBlock = selected.length
+        ? "《この問題の解決に関わる登録定石のリスト》\n" + selected.map(fmt).join("\n")
+        : "";
+
+      // 修正2: max_tokens を 10000 に拡大
+      const { text: sol, stop } = await callClaude([
+        ...imgBlocks,
+        { type: "text", text:
+`あなたは日本の極めて優秀な高校数学の講師です。以下の登録定石のコンテキストを活用して、問題の美しい解説プリント（HTML表示用）を作成してください。
+
+出力は【問題】【着眼点】【フロー】【KEY解説】【図面】【解答】【補足】の7つの指定マーカーのみで完全に区切ること。これら以外の余計な前置きやMarkdownの太字記号（**）をセクション名や数式の前後に付与してはいけません。
+
+【最重要指示1：登録定石の持ち出し制限・捏造禁止】
+解説内（特に【着眼点】セクション）で「定石」という単語を用いて言及・解説できるのは、以下に提示された《この問題の解決に関わる登録定石のリスト》に含まれる定石だけです。
+リストにない独自の解法パターンや一般的な公式を、AIが勝手に「定石『〇〇』」のように名付けたり、あたかも登録された定石であるかのように語ったりすることを厳禁とします。リストにない一般的な解法や考え方を用いる場合は、定石という言葉を使わず、「一般的な解法」や「公式」として地の文で記述してください。
+
+【【フロー】セクションの記述ルール（思考のフローチャート）】
+この問題を解く際の「意思決定ツリー」を、以下の形式のJSONのみで出力してください（前後に説明文やコードブロック記号を付けない）。登録定石の「階層ツリー（上位フロー）」の情報を最大限活用し、大方針→中方針→具体手法（定石）へと下る診断の分岐を表現すること。
+形式:
+{"steps":[{"q":"その段階での問い（例：確率をどう扱う？）","options":[{"label":"選択肢（例：漸化式を立てる）","chosen":true,"reason":"短い理由"}]}]}
+ルール:
+- 段階（steps）は2〜4個。各段階で実際に問題が進んだ選択肢の chosen を true、検討したが採らなかった分岐を false にする。
+- 各段階で chosen:true はちょうど1つ。
+- 選ばなかった分岐（false）も1〜2個含め、「なぜそちらに行かなかったか」を reason に書くこと。これにより思考の分岐点が見える。
+- label や reason 内の数式は $...$ で囲む。短く簡潔に。
+
+【【KEY解説】セクションの記述ルール】
+提示された登録定石それぞれについて、「この問題で具体的にどう効くか」を2〜3文で解説してください。各定石の解説は必ず次の形式の行で始めること：
+KEY:定石のid|本問での使い所の解説文
+（例）KEY:t_1700000000_0|同一円周上にある2つの三角形に着目し、共通の外接円の半径 $R$ を介して角のサインを比較することで、複雑な媒介変数を消去できる。
+- idは下記リストの各定石に付いているものを正確に使うこと。リストにないidを作ってはいけません。
+- 解説文の中に定石名や出典を書く必要はありません（それらはアプリ側が自動で表示します）。使い所の説明だけ書いてください。
+- リストが空の場合は【KEY解説】には「なし」とだけ書いてください。
+
+【最重要指示2：最終解答（結論）の四角囲み統一】
+【解答】セクションの最後、あるいは計算の最終結果として導き出される最終的な結論（数値、数式、値の範囲など）は、必ずKaTeXの四角囲み記法である \\boxed{...}（インライン）または $$\\boxed{...}$$（独立行）を用いて記述してください。どこが最終的な答えであるかを完全にこの表記で統一してください。
+
+【【図面】セクションの記述ルール】
+「図示せよ」の問題、関数のグラフ、満たす領域の塗りつぶし、立体の断面図、確率における「状態遷移図（ボックスと矢印モデル）」など、視覚的解説が有効な場合は、必ず【図面】の直後に完全なインラインSVGコードのみ（<svg viewBox="0 0 400 300">...</svg>）を出力してください。
+- コードブロック記号（\`\`\`xml や \`\`\`html）や説明テキスト、コメントは【図面】の中に絶対に含めず、<svg>から</svg>までを生のまま出力すること。
+- 座標軸（$x$軸、$y$軸、原点「O」）、数式ラベル、矢印、境界線（実線・破線の使い分け）、領域の塗りつぶし（色の透明度 opacity を指定すること）を美しくレスポンシブに描くこと。
+- SVG内のテキスト要素（<text>）には日本語や数値、ラベルを直接含めて構いません。配置ズレを防ぐため、text-anchor="middle" 等を適正に指定すること。
+- グラフィックが不要な問題の場合は「なし」とだけ記述してください。
+
+【思考のプロセス・診断フローの維持（崩さない解説）】
+【着眼点】のセクションを執筆する際、単に使う定石を平坦に羅列するだけの記述は絶対に禁止します。
+提示された定石リストの「階層ツリー（上位フロー）」の情報を元に、優秀な数学者が頭の中で行う「マクロ（大局の方針選択）からミクロ（具体的な処理・工夫）」へと向かう『解法ルートの絞り込みプロセス（意思決定のストーリー）』を地の文で再現してください。
+例：「問題の特徴から、まず大局的にどのツリー（例：確率の扱い ＞ 漸化式ルート）を選ぶべきか」→「次にその中でどの中局方針（例：最後の一手で場合分け）を適用するか」→「最後にミクロな計算を突破するためにどの定石（例：対称性の利用）に繋げるか」という上流から下流へのフローを、定石名と階層コンテキストを明示しながら論理的に説明してください。
+
+【厳格ルール：数式と文字に関する文字化け・バグ防止対策】
+1. 英文字の変数は、たとえ1文字（x, y, n, a, b, k, Pなど）であっても、地の文に生のまま放置せず、必ず独立したインライン数式デリミタ（$x$, $n$, $P_m(x)$ など）で囲んでください。
+2. 数式デリミタ $...$ および $$...$$ の内部には、日本語（漢字、ひらがな、カタカナ）を絶対に、1文字も混入させないでください。これを破るとTeXエンジンが文字化けを引き起こします（例：誤「$最小値 = 1-b$」→正「最小値は $1-b$」）。
+3. 「vfff」や「fi」といった無意味な英字の羅列を絶対に出力しないでください。
+4. 大学以上の専門数学記号（\\forall, \\exists, \\arctan など）は使用厳禁です。すべて高校数学の範囲内の日本語で表現してください。
+
+【日本の高校数学の標準表記ルール】
+1. 組み合わせ（Combination）の記法は、欧米の記法 \\binom{n}{k} は絶対に禁止です。必ず日本の高校の教科書通り \${}_n\\mathrm{C}_k\$ または \${}_{n}\\mathrm{C}_{k}\$ の形式で記述してください。
+
+【最重要：数式の折り返し・レイアウト崩れ防止】
+この解説は幅の狭い2段組（1列あたり全角20文字程度）で表示されます。横に長い数式は列からはみ出して見切れるため、絶対に1行で書いてはいけません。
+1. 式変形が横に長くなる場合（等号が2つ以上続く、分数や根号で横幅を食う場合）は、必ず $$...$$ の中で aligned 環境を使い、等号 = の位置で改行・整列させること。各行の等号の直前に & を置き、行末は \\\\ で区切る。
+   正しい例：
+   $$\\begin{aligned} z &= \\frac{4}{4-(1+i\\sqrt{3})} \\\\ &= \\frac{4}{3-i\\sqrt{3}} \\\\ &= \\frac{4(3+i\\sqrt{3})}{(3-i\\sqrt{3})(3+i\\sqrt{3})} \\\\ &= 1+\\frac{\\sqrt{3}}{3}i \\end{aligned}$$
+   このように2行目以降の &= が1行目の = の位置で縦に揃い、読みやすく折り返る。
+2. 1つの数式（等号の右辺など）が単独で長い場合も、意味の切れ目（＋やーの前）で改行し、aligned で継続行の頭を揃えること。
+3. インライン数式 $...$ は短いものだけに使い、横に長い変形は必ず上記の独立行 aligned にすること。
+
+${tacticBlock || "（該当する登録定石はない。日本の高校数学の標準的な思考フローで解け）"}
+${probText ? "\n\n問題:\n" + probText : ""}` },
+      ], 10000);
+      // 修正2: 打ち切り検知
+      if (stop === "max_tokens") setTruncated(true);
+      const parsed = parseSections(sol);
+      parsed._keyNotes = parseKeyNotes(parsed["KEY解説"]);
+      parsed._tactics = selected;
+      setSolution(parsed);
+      setSolveKey((k) => k + 1);
+      setLastSolve({
+        問題: parsed.問題 || probText || "（写真の問題）",
+        出典: probSource.trim(),
+        分野: cls.分野 || [],
+        定石ids: selected.map((t) => t.id),
+        定石names: selected.map((t) => t.定石名),
+      });
+      setProbSaved(false);
+    } catch (e) { setSolveError("失敗: " + e.message); }
+    setSolving(false); setSolveStep("");
+  };
+
+  // ---------- render ----------
+  const tabs = [
+    { id: "solve", label: "問題を解く" },
+    { id: "register", label: "定石を登録" },
+    { id: "list", label: `定石一覧（${fieldTactics.length + metaTactics.length}）` },
+  ];
+
+  return (
+    <div className="min-h-screen">
+      <header className="bg-indigo-950 text-white px-4 pt-5 pb-3 no-print">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl tracking-widest mincho">定石ノート</h1>
+            <p className="text-indigo-300 text-xs mt-1">分野定石 × 横断定石 の二層構造で解答を組み立てる</p>
+          </div>
+          <button onClick={() => { setKeyInput(apiKey); setShowSettings(true); }}
+            className="text-indigo-300 text-xl" aria-label="設定">⚙</button>
+        </div>
+        <nav className="flex gap-1 mt-4 -mb-3">
+          {tabs.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={"px-3 py-2 text-sm rounded-t-lg " +
+                (tab === t.id ? "bg-stone-100 text-indigo-950 font-bold" : "bg-indigo-900 text-indigo-300")}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="max-w-2xl mx-auto p-4 pb-16">
+        {/* ===== 設定モーダル ===== */}
+        {showSettings && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 no-print">
+            <div className="bg-white rounded-lg p-4 w-full max-w-md space-y-3">
+              <h2 className="font-bold text-stone-800">APIキー設定</h2>
+              <p className="text-xs text-stone-500">
+                console.anthropic.com で発行したキーを入力。この端末のブラウザにのみ保存され、外部には送信されない（API通信を除く）。
+              </p>
+              <input type="password" value={keyInput} onChange={(e) => setKeyInput(e.target.value)}
+                placeholder="sk-ant-..." className="w-full border border-stone-300 rounded p-2 text-sm" />
+              <div className="flex gap-2">
+                <button onClick={() => {
+                    localStorage.setItem(KEY_API, keyInput.trim());
+                    setApiKey(keyInput.trim()); setShowSettings(false);
+                  }}
+                  disabled={!keyInput.trim()}
+                  className="flex-1 py-2 rounded bg-indigo-800 text-white font-bold disabled:bg-stone-300">保存</button>
+                {apiKey && (
+                  <button onClick={() => setShowSettings(false)}
+                    className="px-4 py-2 rounded border border-stone-300 text-stone-600">閉じる</button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ===== 解答 ===== */}
+        {tab === "solve" && (
+          <div className="space-y-4">
+            {/* 修正1: 入力カードに no-print を付与し、印刷時はここだけ消す */}
+            <div className="bg-white rounded-lg border border-stone-300 p-4 space-y-3 no-print">
+              <label className="block text-sm font-bold text-stone-700">問題の写真
+                <input type="file" accept="image/*"
+                  onChange={(e) => setProbFile(e.target.files[0] || null)}
+                  className="block mt-1 text-sm text-stone-600" />
+              </label>
+              <label className="block text-sm font-bold text-stone-700">またはテキストで入力
+                <textarea value={probText} onChange={(e) => setProbText(e.target.value)} rows={3}
+                  placeholder="例: すべての実数xに対して x^2 + ax + 3 ≧ 0 が成り立つようなaの範囲を求めよ"
+                  className="block w-full mt-1 border border-stone-300 rounded p-2 text-sm" />
+              </label>
+              <label className="block text-sm font-bold text-stone-700">出典（任意）
+                <input type="text" value={probSource} onChange={(e) => setProbSource(e.target.value)}
+                  placeholder="例: 2016 〇〇大"
+                  className="block w-full mt-1 border border-stone-300 rounded p-2 text-sm font-normal" />
+              </label>
+              <button onClick={solve} disabled={solving || (!probFile && !probText.trim())}
+                className="w-full py-2 rounded bg-indigo-800 text-white font-bold disabled:bg-stone-300">
+                {solving ? solveStep || "処理中…" : "解答を作成"}
+              </button>
+              {solveError && <p className="text-sm text-red-600">{solveError}</p>}
+            </div>
+
+            {analysis && (
+              <div className="bg-white rounded-lg border border-stone-300 p-3 text-sm no-print">
+                <span className="font-bold text-stone-500 text-xs">判定：</span>
+                {(analysis.分野 || []).map((f) => (
+                  <span key={f} className="inline-block bg-indigo-100 text-indigo-800 rounded px-2 py-0.5 text-xs mr-1">{f}</span>
+                ))}
+                {(analysis.構造 || []).map((s) => (
+                  <span key={s} className="inline-block bg-orange-100 text-orange-800 rounded px-2 py-0.5 text-xs mr-1">{s}</span>
+                ))}
+              </div>
+            )}
+
+            {truncated && (
+              <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 text-sm text-amber-800 no-print">
+                出力が最大長に達して途中で切れた可能性があります。図や解答が欠けている場合は、問題を分けるか、もう一度実行してください。
+              </div>
+            )}
+
+            {solution && (
+              <div className="bg-white rounded-lg border border-stone-300" key={solveKey}>
+                <div className="flex justify-between items-center px-4 pt-3 no-print">
+                  <span className="text-xs text-stone-500">解説プリント</span>
+                  <div className="flex gap-2">
+                    <button onClick={saveProblem} disabled={probSaved}
+                      className={"text-xs px-3 py-1.5 rounded font-bold " +
+                        (probSaved ? "bg-stone-200 text-stone-500" : "bg-orange-600 text-white")}>
+                      {probSaved ? "記録済み ✓" : "問題を記録"}
+                    </button>
+                    <button onClick={() => window.print()}
+                      className="text-xs px-3 py-1.5 rounded bg-indigo-800 text-white font-bold">
+                      PDFに保存 / 印刷
+                    </button>
+                  </div>
+                </div>
+                <div id="print-area" className="p-4">
+                  <div className="doc mincho">
+                    <p className="doc-header">数学 解説　定石ノート</p>
+                    {solution.問題 && (
+                      <div className="prob-box">
+                        <span className="prob-label">【問題】</span>
+                        <MathText text={solution.問題} className="doc-sec" />
+                        {probSource.trim() && (
+                          <div className="text-right text-xs mt-1">（{probSource.trim()}）</div>
+                        )}
+                      </div>
+                    )}
+                    <div className="doc-body">
+                      {solution.着眼点 && (<div>
+                        <h3 className="doc-h">着眼点</h3>
+                        <MathText text={solution.着眼点} className="doc-sec" />
+                      </div>)}
+
+                      {solution.フロー && (<div className="fig-block">
+                        <h3 className="doc-h">思考フロー</h3>
+                        <FlowChart data={solution.フロー} />
+                      </div>)}
+
+                      {solution._tactics && solution._tactics.length > 0 && (
+                        <div className="fig-block">
+                          {solution._tactics.map((t) => (
+                            <KeyCard key={t.id} tactic={t} note={(solution._keyNotes || {})[t.id]} />
+                          ))}
+                        </div>
+                      )}
+
+                      {solution.図面 && cleanSvgContent(solution.図面) && (<div className="fig-block">
+                        <h3 className="doc-h">図面</h3>
+                        <div className="doc-svg-container" dangerouslySetInnerHTML={{ __html: cleanSvgContent(solution.図面) }} />
+                      </div>)}
+
+                      {solution.解答 && (<div>
+                        <h3 className="doc-h">解答</h3>
+                        <MathText text={solution.解答} className="doc-sec" />
+                      </div>)}
+                      {solution.補足 && solution.補足 !== "特になし" && (<div>
+                        <h3 className="doc-h">補足</h3>
+                        <MathText text={solution.補足} className="doc-sec" />
+                      </div>)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ===== 登録 ===== */}
+        {tab === "register" && (
+          <div className="space-y-4">
+            <div className="bg-white rounded-lg border border-stone-300 p-4 space-y-3">
+              <label className="block text-sm font-bold text-stone-700">定石の写真（ノート・参考書、複数可）
+                <input type="file" accept="image/*" multiple
+                  onChange={(e) => setRegFiles([...e.target.files])}
+                  className="block mt-1 text-sm text-stone-600" />
+              </label>
+              {regFiles.length > 0 && <p className="text-xs text-stone-500">{regFiles.length}枚選択中</p>}
+              <label className="block text-sm font-bold text-stone-700">またはテキストで入力
+                <textarea value={regText} onChange={(e) => setRegText(e.target.value)} rows={3}
+                  placeholder="例: 「すべてのxで成り立つ」ときたら最小値問題に読み替える…"
+                  className="block w-full mt-1 border border-stone-300 rounded p-2 text-sm" />
+              </label>
+              <label className="block text-sm font-bold text-stone-700">出典（任意）
+                <input type="text" value={regSource} onChange={(e) => setRegSource(e.target.value)}
+                  placeholder="例: 〇〇テキスト、青チャートIII"
+                  className="block w-full mt-1 border border-stone-300 rounded p-2 text-sm font-normal" />
+              </label>
+              <button onClick={extract} disabled={extracting || (!regFiles.length && !regText.trim())}
+                className="w-full py-2 rounded bg-indigo-800 text-white font-bold disabled:bg-stone-300">
+                {extracting ? "抽出中…" : "定石を抽出"}
+              </button>
+              {regError && <p className="text-sm text-red-600">{regError}</p>}
+            </div>
+
+            {pending.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm text-stone-600 font-bold">抽出結果（層の判定を確認してから保存）</p>
+                {pending.map((t) => (
+                  <TacticCard key={t.id} t={t}
+                    onDelete={(id) => setPending((p) => p.filter((x) => x.id !== id))}
+                    onToggleLayer={(id) => setPending((p) => p.map((x) =>
+                      x.id === id ? { ...x, 層: x.層 === "横断" ? "分野" : "横断" } : x))} />
+                ))}
+                <button onClick={savePending} className="w-full py-2 rounded bg-orange-600 text-white font-bold">
+                  {pending.length}件を保存
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ===== 一覧 ===== */}
+        {tab === "list" && (
+          <div className="space-y-4">
+            <section>
+              <h2 className="text-sm font-bold text-orange-800 mb-2 mincho">
+                横断定石（毎回すべて注入・{metaTactics.length}件）
+              </h2>
+              <div className="space-y-2">
+                {metaTactics.length === 0 && (
+                  <p className="text-xs text-stone-500">まだない。「全称命題は最小値に帰着」のような分野をまたぐ思考法を登録しよう。</p>
+                )}
+                {metaTactics.map((t) => (
+                  <TacticCard key={t.id} t={t} onDelete={deleteSaved}
+                    problems={problems} onDeleteProblem={deleteProblem} />
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-sm font-bold text-indigo-900 mb-2 mincho">
+                分野定石（判定した分野のみ注入・{fieldTactics.length}件）
+              </h2>
+              {allFields.length > 0 && (
+                <div className="flex flex-wrap gap-1 mb-2">
+                  <button onClick={() => setFilterField("all")}
+                    className={"text-xs px-2 py-1 rounded " +
+                      (filterField === "all" ? "bg-indigo-800 text-white" : "bg-white border border-stone-300 text-stone-600")}>
+                    すべて
+                  </button>
+                  {allFields.map((f) => (
+                    <button key={f} onClick={() => setFilterField(f)}
+                      className={"text-xs px-2 py-1 rounded " +
+                        (filterField === f ? "bg-indigo-800 text-white" : "bg-white border border-stone-300 text-stone-600")}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="space-y-2">
+                {fieldTactics.length === 0 && <p className="text-xs text-stone-500">まだない。「定石を登録」から追加。</p>}
+                {fieldTactics
+                  .filter((t) => filterField === "all" || t.分野 === filterField)
+                  .map((t) => (
+                    <TacticCard key={t.id} t={t} onDelete={deleteSaved}
+                      problems={problems} onDeleteProblem={deleteProblem} />
+                  ))}
+              </div>
+            </section>
+
+            <section className="pt-2 border-t border-stone-300">
+              <h2 className="text-sm font-bold text-stone-600 mb-2">バックアップ</h2>
+              <div className="flex gap-2">
+                <button onClick={exportJSON}
+                  className="flex-1 py-2 rounded border border-stone-400 text-stone-700 text-sm font-bold bg-white">
+                  JSONを書き出す
+                </button>
+                <label className="flex-1 py-2 rounded border border-stone-400 text-stone-700 text-sm font-bold bg-white text-center cursor-pointer">
+                  JSONを読み込む
+                  <input type="file" accept=".json,application/json" className="hidden"
+                    onChange={(e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; }} />
+                </label>
+              </div>
+              <p className="text-xs text-stone-500 mt-2">
+                定石はこの端末のブラウザに保存される。機種変更前やたまの節目に書き出しておくと安心。
+              </p>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
